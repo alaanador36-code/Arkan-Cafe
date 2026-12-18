@@ -1,20 +1,4 @@
-/* =========================================================
-   ARKAN CAFE — script.js
-   ---------------------------------------------------------
-   الفهرس:
-   1. الإعدادات (CONFIG)        ← روابط السوشيال وإنستجرام
-   2. الصور (ASSETS)            ← مسارات الصور
-   3. المنيو والأسعار (MENU)    ← هنا بتعدّل الأسعار
-   4. أدوات مساعدة
-   5. الصور (تحميل وعرض)
-   6. المنيو (عرض + بحث)
-   7. وضع الكريسماس والثلج
-   8. النوافذ (المعرض + Web Made)
-   9. القائمة العلوية
-   10. الظهور عند التمرير + السوشيال
-   11. ماوس دراع البلايستيشن
-   12. التشغيل
-   ========================================================= */
+/* ARKAN CAFE — script.js */
 (() => {
   'use strict';
 
@@ -27,9 +11,9 @@
      ========================================================= */
   const CONFIG = {
     storageKey: 'arkan-christmas-mode',   // 'on' | 'off'
-    naderInstagram: 'https://www.instagram.com/nader_elbahnsawy/', // فاضي = الزر معطّل
+    naderInstagram: 'https://www.instagram.com/nader_elbahnsawy/',
     social: {
-      facebook: 'https://www.facebook.com/share/1FNrmA8R8d/',                       // حط الرابط هنا عشان يشتغل
+      facebook: 'https://www.facebook.com/share/1FNrmA8R8d/',
       instagram: '',
       tiktok: 'https://vt.tiktok.com/ZSGasqdBj/'
     }
@@ -40,7 +24,6 @@
      2. ASSETS — الصور
      ========================================================= */
 
-  // مسارات الصور. حط الملفات في فولدر /assets بنفس الأسماء دي.
   const ASSETS = {
     logo:   'assets/logo.jpeg.',
     hero:   'assets/hero-cafe.jpg',
@@ -56,8 +39,6 @@
     nader:  'assets/nader.jpg'
   };
 
-  // ضيف الاسم هنا بعد ما ترفع ملفه فعلاً في /assets.
-  // لحد وقتها بيظهر المكان الفاضي المصمم ومفيش طلب لملف ناقص.
   const READY_ASSETS = new Set([
     'logo', 'hero', 'cafe', 'coffee', 'drinks',
    'room1a', 'room1b', 'room1c', 'room2a', 'room2b', 'room2c', 
@@ -206,8 +187,6 @@
     }
   ];
 
-  // تحويل الشكل المختصر [اسم, سعر] لكائن. (ماتلمسوش)
-  // السعر: رقم، أو نص (بيظهر زي ما هو).
   const toItem = ([name, price = 0]) => ({
     name,
     price: typeof price === 'string' ? price.trim() : (Number(price) || 0)
@@ -291,12 +270,6 @@
 
   function initAssets() {
     const els = $$('[data-asset]');
-
-    // اكتب المسار الصحيح جوه كل مكان فاضي
-    els.forEach(el => {
-      const pathEl = $('.ph-path', el);
-      if (pathEl && ASSETS[el.dataset.asset]) pathEl.textContent = ASSETS[el.dataset.asset];
-    });
 
     if (!('IntersectionObserver' in window)) {
       els.forEach(probeAsset);
@@ -680,7 +653,6 @@
   const lbCount   = $('#lbCount');
   const modal     = $('#webMade');
   const wmIg      = $('#wmIg');
-  const wmHint    = $('#wmHint');
 
   let activeOverlay = null;   // 'lightbox' | 'modal' | null
   let lastFocus = null;
@@ -754,11 +726,7 @@
     } else {
       lbStage.className = 'lb-stage ph';
       const inner = makeEl('span', 'ph-inner');
-      inner.append(
-        makeEl('span', 'ph-tag', `IMAGE SLOT ${lbIndex + 1}`),
-        makeEl('span', 'ph-title', g.title),
-        makeEl('code', 'ph-path', ASSETS[g.key])
-      );
+      inner.append(makeEl('span', 'ph-title', g.title));
       lbStage.appendChild(inner);
     }
 
@@ -825,7 +793,6 @@
       wmIg.target = '_blank';
       wmIg.rel = 'noopener noreferrer';
       wmIg.removeAttribute('aria-disabled');
-      wmHint.hidden = true;
     } else {
       wmIg.addEventListener('click', e => e.preventDefault());
     }
@@ -955,7 +922,7 @@
   function initSocial() {
     $$('[data-social]').forEach(a => {
       const url = CONFIG.social[a.dataset.social];
-      if (!url) return;
+      if (!url) { (a.closest('li') || a).remove(); return; }
       a.href = url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
